@@ -224,8 +224,6 @@ function createBookCard(book) {
 
     item.append(cover, bookTitle, bookAuthor);
 
-    // Open book details
-
     item.addEventListener("click", () => {
 
         displayFeaturedBook(book);
@@ -306,11 +304,25 @@ function showBookDetails(book) {
     document.getElementById("modal-year").textContent =
         `Published in ${book.year}`;
 
+    // Handle MongoDB Decimal128 price
+    let priceValue = book.price;
+
+    if (priceValue && typeof priceValue === "object") {
+        priceValue =
+            priceValue.$numberDecimal ?? priceValue.toString();
+    }
+
+    const price = Number(priceValue);
+
+    document.getElementById("modal-price").textContent =
+        Number.isFinite(price)
+            ? `Price: AUD $${price.toFixed(2)}`
+            : "Price unavailable";
+
     document.getElementById("modal-summary").textContent =
         book.summary;
 
     // Load local book cover
-
     modalCover.style.display = "none";
     modalCover.removeAttribute("src");
 
